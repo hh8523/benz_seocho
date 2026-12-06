@@ -107,7 +107,7 @@ function legacyCopy(text, done){
     document.body.style.overflow = "hidden";
   });
   menu.addEventListener("click", function(e){
-    if(e.target.closest("a")){ menu.classList.remove("open"); document.body.style.overflow = ""; }
+    if(e.target.closest("a")){ menu.classList.remove("open"); document.body.style.overflow = document.querySelector(".sheet.open") ? "hidden" : ""; }
   });
 })();
 
@@ -151,7 +151,7 @@ function cardHTML(m){
       : '<span class="mark">' + esc(m.en) + "</span>") +
     '<span class="card-body">' +
       '<span class="card-cat">' + esc(m.sub) + "</span>" +
-      "<h3>" + esc(m.name) + "</h3>" +
+      '<span class="card-name">' + esc(m.name) + "</span>" +
       '<span class="price">' + price + "</span>" +
     "</span></button>";
 }
@@ -225,7 +225,7 @@ function renderAppendix(){
   $("appendix").innerHTML = MB.appendix.map(function(g, i){
     return '<details style="border-top:1px solid var(--line);padding:4px 0">' +
       '<summary style="list-style:none;display:flex;justify-content:space-between;align-items:center;padding:11px 2px;font-size:13px;font-weight:600;cursor:pointer">' +
-        esc(g.g) + '<span style="font-size:11px;color:var(--muted-2);font-weight:400">' + g.trims.length + "트림 · " + won(g.trims[0].p) + "부터</span></summary>" +
+        esc(g.n || g.g) + '<span style="font-size:11px;color:var(--muted-2);font-weight:400">' + g.trims.length + "트림 · " + won(g.trims[0].p) + "부터</span></summary>" +
       g.trims.map(function(t){
         var nm = t.t.replace(/^Mercedes-AMG /, "").replace(/^Mercedes-Maybach /, "");
         var pre = t.b === "AMG" ? "AMG " : (t.b === "Maybach" ? "Maybach " : "");
