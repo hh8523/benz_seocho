@@ -56,6 +56,20 @@ git add . && git commit -m "..." && git push
 - 서비스센터: 한성자동차 공식 서비스센터 네트워크 · https://www.hansung.co.kr/passengercars/about-us/servicecenternetwork.html
 - 전시장 정보: 한성자동차 서초전시장 · https://www.hansung.co.kr/passengercars/about-us/seoul-showroom/Seocho.html
 
+## 이달의 HOT CAR (홈 슬라이더)
+
+홈(`#home`) 히어로 바로 아래에 `이달의 HOT CAR` 섹션이 있습니다. 3개 차량 카드가 **7초마다 자동으로** 옆으로 넘어갑니다.
+
+- 표시 내용: E200 EX(18% · 최종 63,550,000원) · E300 4Matic EX(14% · 최종 81,528,000원) · S-Class(재구매 6% + Trade-in 3% + 법인 2% = 최대 11%, S450 EX 기준 할인 최대 19,294,000원)
+- 바꾸는 곳
+  - 카드의 문구·금액·사진: `index.html`의 `<section class="hotcar">` 안 `article.hc-slide`
+  - 상담노트로 넘길 차종·메모: `assets/app.js`의 `HOTCAR` 객체
+  - 자동 전환 시간: `assets/app.js`의 `HC_MS` (기본 7000ms)와 `assets/style.css`의 `@keyframes hcbar`
+- 동작: 좌/우 화살표, 하단 도트, 모바일 좌우 스와이프, 키보드 방향키로 이동. 마우스를 올리거나 조작하는 동안은 멈추고, `#home`을 벗어나면 멈췄다가 돌아오면 다시 시작합니다. `prefers-reduced-motion`에서는 자동 전환하지 않습니다.
+- `이 조건으로 상담하기`를 누르면 해당 차종·12월 조건이 **고객 상담노트(`#note`)** 에 담기고 상담노트 화면으로 이동합니다. (다른 차량으로 다시 누르면 메모의 HOT CAR 조건만 교체)
+- 사진은 `assets/e.webp`(E-Class 전면) · `assets/s.webp`(S-Class 전면) 메르세데스-벤츠 코리아 공식 모델 페이지 이미지를 사용했습니다. 공식 페이지에는 E-Class 외관이 전면 한 각도뿐이라, E300 카드는 같은 사진을 앞부분 클로즈업(`.hc-img-close`)으로 보여 줍니다.
+- `assets/data.js`의 공식 가격표 데이터는 건드리지 않았습니다(프로모션 숫자는 이 섹션에서만 표기).
+
 ## 홈 히어로 영상
 
 홈 첫 화면 배경 영상은 네이버에서 '벤츠'를 검색했을 때 나오는 메르세데스-벤츠 **브랜드검색 광고 영상**
