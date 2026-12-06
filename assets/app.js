@@ -690,9 +690,11 @@ function hcBook(key){
   var d = HOTCAR[key];
   if(!d) return;
   S.model = d.model; S.modelId = d.modelId; S.trim = d.trim; S.trimPrice = d.price;
-  var memo = String(S.memo || "").trim();
-  if(memo.indexOf("HOT CAR") < 0) memo = memo ? memo + "\n· " + d.memo : d.memo;
-  S.memo = memo;
+  var lines = String(S.memo || "").split("\n").filter(function(l){ return l.trim(); });
+  var at = -1;
+  for(var i = 0; i < lines.length; i++) if(lines[i].indexOf("HOT CAR") >= 0){ at = i; break; }
+  if(at >= 0) lines[at] = d.memo; else lines.push(d.memo);
+  S.memo = lines.join("\n");
   ["model", "modelId", "trim", "trimPrice", "memo"].forEach(function(k){ save(k); });
   renderNote();
   goRoute("note");
