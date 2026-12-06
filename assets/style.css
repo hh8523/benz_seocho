@@ -122,7 +122,8 @@ html:not([data-route]) #view-home{display:block}
 .hero.on-video .hero-video{opacity:.62}
 .hero.on-video .hero-car{opacity:0;transition:opacity .9s var(--ease)}
 .hero-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:linear-gradient(180deg,rgba(8,9,11,.66) 0%,rgba(8,9,11,.34) 40%,rgba(8,9,11,.62) 74%,#08090B 100%)}
+  background:linear-gradient(180deg,rgba(8,9,11,.66) 0%,rgba(8,9,11,.32) 40%,rgba(8,9,11,.62) 74%,#08090B 100%),
+             linear-gradient(90deg,rgba(8,9,11,.72) 0%,rgba(8,9,11,.32) 40%,rgba(8,9,11,0) 72%)}
 .hero-tag{display:inline-flex;align-items:center;gap:8px;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--silver);margin-bottom:14px}
 .hero-tag::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,transparent,var(--silver))}
 .hero h1{font-size:clamp(1.85rem,6.6vw,3.5rem);line-height:1.16;font-weight:300;letter-spacing:-.04em}

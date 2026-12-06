@@ -134,6 +134,7 @@ function applyRoute(){
   if(!document.querySelector(".sheet.open")) document.body.style.overflow = "";
   scrollTop();
   syncHeroHeader();
+  syncHeroVideo(r);
   renderNote();
 }
 function goRoute(r){
@@ -631,18 +632,27 @@ $("adminList").addEventListener("click", function(e){
 });
 
 /* ---------------- hero video (메르세데스-벤츠 코리아 캠페인 영상) ---------------- */
+var heroVideoAllowed = true;
+function syncHeroVideo(route){
+  var v = $("heroVideo");
+  if(!v || !heroVideoAllowed) return;
+  if(route === "home"){
+    var p = v.play();
+    if(p && p.catch) p.catch(function(){});
+  } else v.pause();
+}
 (function(){
   var v = $("heroVideo"), hero = $("top");
   if(!v || !hero) return;
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    heroVideoAllowed = false;
     v.removeAttribute("autoplay");
     try{ v.pause(); }catch(e){}
     return;
   }
   v.addEventListener("playing", function(){ hero.classList.add("on-video"); });
   v.addEventListener("error", function(){ hero.classList.remove("on-video"); }, true);
-  var p = v.play();
-  if(p && p.catch) p.catch(function(){});
+  syncHeroVideo(curRoute);
 })();
 
 /* ---------------- boot ---------------- */
