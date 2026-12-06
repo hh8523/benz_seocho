@@ -630,6 +630,21 @@ $("adminList").addEventListener("click", function(e){
   }
 });
 
+/* ---------------- hero video (메르세데스-벤츠 코리아 캠페인 영상) ---------------- */
+(function(){
+  var v = $("heroVideo"), hero = $("top");
+  if(!v || !hero) return;
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    v.removeAttribute("autoplay");
+    try{ v.pause(); }catch(e){}
+    return;
+  }
+  v.addEventListener("playing", function(){ hero.classList.add("on-video"); });
+  v.addEventListener("error", function(){ hero.classList.remove("on-video"); }, true);
+  var p = v.play();
+  if(p && p.catch) p.catch(function(){});
+})();
+
 /* ---------------- boot ---------------- */
 load();
 renderFilters();

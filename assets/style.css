@@ -116,7 +116,13 @@ html:not([data-route]) #view-home{display:block}
   filter:drop-shadow(0 34px 46px rgba(0,0,0,.75));pointer-events:none;
   -webkit-mask-image:linear-gradient(180deg,#000 74%,transparent 100%);
   mask-image:linear-gradient(180deg,#000 74%,transparent 100%);}
-.hero-copy{position:relative;z-index:2;padding:0 22px 34px;max-width:1200px;margin:0 auto;width:100%}
+.hero-copy{position:relative;z-index:3;padding:0 22px 34px;max-width:1200px;margin:0 auto;width:100%}
+.hero-video{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center 46%;
+  opacity:0;transition:opacity 1.1s var(--ease);pointer-events:none}
+.hero.on-video .hero-video{opacity:.62}
+.hero.on-video .hero-car{opacity:0;transition:opacity .9s var(--ease)}
+.hero-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,9,11,.66) 0%,rgba(8,9,11,.34) 40%,rgba(8,9,11,.62) 74%,#08090B 100%)}
 .hero-tag{display:inline-flex;align-items:center;gap:8px;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--silver);margin-bottom:14px}
 .hero-tag::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,transparent,var(--silver))}
 .hero h1{font-size:clamp(1.85rem,6.6vw,3.5rem);line-height:1.16;font-weight:300;letter-spacing:-.04em}
@@ -374,4 +380,5 @@ details[open] > summary{color:#fff}
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
   html{scroll-behavior:auto}
+  .hero-video{display:none}
 }
