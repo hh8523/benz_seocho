@@ -156,7 +156,11 @@ function cardHTML(m){
     "</span></button>";
 }
 function renderGrid(){
-  var list = MB.models.filter(function(m){ return curCat === "all" || m.cat === curCat; });
+  var list = MB.models.filter(function(m){
+    if(curCat === "all") return true;
+    if(curCat === "amg") return m.trims.some(function(t){ return t.b === "AMG"; });
+    return m.cat === curCat;
+  });
   $("grid").innerHTML = list.map(cardHTML).join("");
   $("lineupStat").innerHTML = MB.models.length + "개 라인업 · " + MB.trimCount + "개 트림<br>공식 가격표 " + MB.priceDate;
 }
