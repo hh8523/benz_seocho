@@ -53,3 +53,12 @@ git add . && git commit -m "..." && git push
 - 모델 링크·이미지: 메르세데스-벤츠 코리아 공식 모델 페이지
 - 서비스센터: 한성자동차 공식 서비스센터 네트워크 · https://www.hansung.co.kr/passengercars/about-us/servicecenternetwork.html
 - 전시장 정보: 한성자동차 서초전시장 · https://www.hansung.co.kr/passengercars/about-us/seoul-showroom/Seocho.html
+
+## 홈 히어로 영상
+
+홈 첫 화면 배경 영상은 메르세데스-벤츠 코리아 공식 홈페이지(mercedes-benz.co.kr) 히어로의
+캠페인 mp4를 그대로 참조합니다(10초·무음·576×288, 자동재생 muted/playsinline).
+
+- 주소: `assets`에 저장하지 않고 `index.html`의 `<video id="heroVideo">` `<source>`에 링크로 넣었습니다.
+- 영상이 로드되지 않거나 자동재생이 막히면(저전력 모드·모션 최소화 설정 등) 기존 S-Class 이미지가 그대로 보입니다.
+- 다른 영상으로 바꾸려면 그 `<source src="...">` 한 줄만 교체하면 됩니다.
