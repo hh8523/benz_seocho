@@ -141,14 +141,14 @@ h1,h2,h3,h4,p,dl,dd{margin:0}
   background:radial-gradient(90% 70% at 50% 12%,rgba(255,255,255,.06),transparent 68%),linear-gradient(180deg,#14171B,#0C0E11);
   transition:transform .25s var(--ease),border-color .25s}
 .card:active{transform:scale(.985)}
-.card-img{position:absolute;left:50%;top:-2%;transform:translateX(-50%);width:132%;max-width:none;
-  filter:drop-shadow(0 16px 20px rgba(0,0,0,.6));opacity:.96}
-.card-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,11,0) 42%,rgba(8,9,11,.86) 88%)}
+.card-img{position:absolute;left:50%;top:-9%;transform:translateX(-50%);width:118%;max-width:none;
+  filter:drop-shadow(0 16px 22px rgba(0,0,0,.7));opacity:.96}
+.card-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,11,0) 30%,rgba(8,9,11,.62) 56%,rgba(8,9,11,.94) 82%,#08090B 100%)}
 .card-body{position:relative;z-index:2;margin-top:auto}
-.card-cat{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2)}
+.card-cat{font-size:10px;letter-spacing:.01em;color:var(--muted-2);display:block}
 .card .card-name{display:block;font-size:17px;font-weight:600;letter-spacing:-.02em;margin-top:3px}
-.card .price{font-size:11.5px;color:var(--silver);margin-top:5px;font-variant-numeric:tabular-nums}
-.card .price b{font-weight:600;color:#fff}
+.card .price{font-size:12px;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums}
+.card .price b{font-weight:600;color:#fff;font-size:13.5px;letter-spacing:-.01em}
 .card.noimg{background:radial-gradient(120% 90% at 20% 0%,rgba(150,170,200,.14),transparent 60%),linear-gradient(180deg,#1A1E24,#0B0D10)}
 .card.noimg .mark{position:absolute;right:10px;top:6px;font-size:44px;font-weight:200;letter-spacing:-.04em;color:rgba(255,255,255,.07);line-height:1}
 
@@ -313,9 +313,9 @@ details[open] > summary{color:#fff}
 }
 @media(min-width:900px){
   .hdr{grid-template-columns:46px 1fr auto;padding-right:16px}
-  .hero{min-height:88svh}
+  .hero{min-height:80svh;justify-content:center}
   .hero-car{top:6%;width:min(1080px,74vw);left:auto;right:-4%;transform:none}
-  .hero-copy{max-width:1200px;padding:0 40px 70px}
+  .hero-copy{max-width:1200px;padding:70px 40px 0}
   .grid{grid-template-columns:repeat(4,1fr)}
   .card{min-height:230px}
   .sec{padding:76px 0 6px}
