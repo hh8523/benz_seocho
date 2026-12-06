@@ -92,15 +92,76 @@ function legacyCopy(text, done){
   document.body.removeChild(ta);
 }
 
-/* ---------------- header / menu ---------------- */
-(function(){
+/* ---------------- router : 화면(페이지) 전환 ---------------- */
+var ROUTES = {
+  home:      {t:"홈",             nav:"home"},
+  lineup:    {t:"공식 라인업",    nav:"lineup"},
+  quote:     {t:"견적 · 금융",    nav:"quote"},
+  tradein:   {t:"내 차 시세",     nav:"tradein"},
+  testdrive: {t:"시승 신청",      nav:"testdrive"},
+  note:      {t:"고객 상담노트",  nav:"note"},
+  service:   {t:"서비스 · 점검",  nav:"service"},
+  news:      {t:"소식 · 채널",    nav:"news"},
+  showroom:  {t:"전시장 · e명함", nav:"showroom"}
+};
+var SITE_TITLE = "메르세데스-벤츠 서초전시장 | 이종찬 부장 · 한성자동차";
+var curRoute = "home";
+
+function routeOfHash(h){
+  var k = String(h || "").replace(/^#\/?/, "");
+  if(k === "top" || k === "") k = "home";
+  return ROUTES[k] ? k : "home";
+}
+function scrollTop(){
+  var de = document.documentElement;
+  var prev = de.style.scrollBehavior;
+  de.style.scrollBehavior = "auto";
+  window.scrollTo(0, 0);
+  de.style.scrollBehavior = prev || "";
+}
+function applyRoute(){
+  var r = routeOfHash(location.hash);
+  curRoute = r;
+  document.documentElement.setAttribute("data-route", r);
   var hdr = $("hdr");
-  function onScroll(){
-    if(window.scrollY > 90) hdr.classList.remove("on-hero");
-    else hdr.classList.add("on-hero");
+  hdr.classList.toggle("sub", r !== "home");
+  $("hdrTitle").textContent = ROUTES[r].t;
+  document.title = (r === "home") ? SITE_TITLE : ROUTES[r].t + " | 이종찬 부장 · 메르세데스-벤츠 서초";
+  Array.prototype.forEach.call(document.querySelectorAll(".bbar a"), function(a){
+    a.classList.toggle("on", a.dataset.nav === ROUTES[r].nav);
+  });
+  $("menu").classList.remove("open");
+  if(!document.querySelector(".sheet.open")) document.body.style.overflow = "";
+  scrollTop();
+  syncHeroHeader();
+  renderNote();
+}
+function goRoute(r){
+  if(routeOfHash(location.hash) === r && !!location.hash){ applyRoute(); return; }
+  location.hash = "#" + r;
+}
+window.addEventListener("hashchange", applyRoute);
+
+/* 같은 화면 링크를 다시 눌러도 메뉴가 닫히고 맨 위로 오도록 */
+document.addEventListener("click", function(e){
+  var a = e.target.closest('a[href^="#"]');
+  if(!a) return;
+  var href = a.getAttribute("href");
+  if(!href || href.length < 2) return;
+  if(href === location.hash){
+    e.preventDefault();
+    applyRoute();
   }
-  window.addEventListener("scroll", onScroll, {passive:true});
-  onScroll();
+});
+
+/* ---------------- header / menu ---------------- */
+function syncHeroHeader(){
+  var hdr = $("hdr");
+  if(curRoute === "home" && window.scrollY <= 90) hdr.classList.add("on-hero");
+  else hdr.classList.remove("on-hero");
+}
+(function(){
+  window.addEventListener("scroll", syncHeroHeader, {passive:true});
   var menu = $("menu");
   $("btnMenu").addEventListener("click", function(){
     menu.classList.add("open");
@@ -220,7 +281,7 @@ $("shAdd").addEventListener("click", function(){
   save("model"); save("modelId"); save("trim"); save("trimPrice");
   closeSheet("sheet");
   renderNote();
-  document.getElementById("note").scrollIntoView({behavior:"smooth", block:"start"});
+  goRoute("note");
   toast(curModel.name + " 차종을 상담노트에 담았습니다.");
 });
 
@@ -291,6 +352,12 @@ $("btnSharePhotos").addEventListener("click", function(){
   }
 });
 
+/* ---------------- trade-in sms ---------------- */
+$("btnSmsTrade").addEventListener("click", function(e){
+  e.preventDefault();
+  location.href = smsHref(tradeSummary());
+});
+
 /* ---------------- test drive ---------------- */
 function renderTdModels(){
   $("fTdModel").innerHTML = '<option value="">선택</option>' + MB.models.map(function(m){
@@ -331,6 +398,8 @@ function renderNote(){
   $("noteBar").style.width = (n / 9 * 100) + "%";
   $("bbarDot").textContent = String(n);
   $("bbarDot").classList.toggle("on", n > 0);
+  if($("hubNoteBadge")) $("hubNoteBadge").textContent = n + " / 9";
+  if($("hubNoteBadge2")) $("hubNoteBadge2").textContent = n + " / 9";
 }
 function noteSummary(){
   var L = [];
@@ -424,7 +493,7 @@ $("btnStepNote").addEventListener("click", gotoNote);
 $("btnStepNote2").addEventListener("click", gotoNote);
 function gotoNote(){
   renderNote();
-  document.getElementById("note").scrollIntoView({behavior:"smooth", block:"start"});
+  goRoute("note");
   toast("작성한 내용을 상담노트에 담았습니다.");
 }
 $("btnSendNote").addEventListener("click", function(){
@@ -561,23 +630,6 @@ $("adminList").addEventListener("click", function(e){
   }
 });
 
-/* ---------------- active nav ---------------- */
-(function(){
-  var links = Array.prototype.slice.call(document.querySelectorAll(".bbar a"));
-  var targets = links.map(function(a){ return document.querySelector(a.getAttribute("href")); });
-  if(!("IntersectionObserver" in window)) return;
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if(!en.isIntersecting) return;
-      var i = targets.indexOf(en.target);
-      if(i < 0) return;
-      links.forEach(function(l){ l.classList.remove("on"); });
-      links[i].classList.add("on");
-    });
-  }, {rootMargin:"-45% 0px -50% 0px"});
-  targets.forEach(function(t){ if(t) io.observe(t); });
-})();
-
 /* ---------------- boot ---------------- */
 load();
 renderFilters();
@@ -593,3 +645,4 @@ Array.prototype.forEach.call($("payGrid").children, function(x){
 });
 if(S.tdModel) $("fTdModel").value = S.tdModel;
 if(S.tdTime) $("fTdTime").value = S.tdTime;
+applyRoute();

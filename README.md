@@ -6,9 +6,9 @@
 ## 구성
 
 ```
-index.html            페이지 (모든 섹션)
+index.html            홈 + 8개 화면(해시 라우팅: #home #lineup #quote #tradein #testdrive #note #service #news #showroom)
 assets/style.css      스타일
-assets/app.js         동작 (상담노트·시승 신청서·문자 링크·서비스센터 필터 등)
+assets/app.js         동작 (화면 전환 라우터·상담노트·시승 신청서·문자 링크·서비스센터 필터 등)
 assets/data.js        라인업·트림 가격·서비스센터 데이터
 assets/*.webp         메르세데스-벤츠 코리아 공식 모델 페이지 차량 이미지
 assets/business-card.jpg  명함 이미지
