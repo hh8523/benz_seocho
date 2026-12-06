@@ -135,6 +135,7 @@ function applyRoute(){
   scrollTop();
   syncHeroHeader();
   syncHeroVideo(r);
+  hcSync(r);
   renderNote();
 }
 function goRoute(r){
@@ -630,6 +631,112 @@ $("adminList").addEventListener("click", function(e){
     $("adminLoad").click();
   }
 });
+
+/* ---------------- 이달의 HOT CAR (7초 자동 슬라이드) ---------------- */
+var HOTCAR = {
+  e200: {model:"E 200 EX", modelId:"e", trim:"E 200 EXCLUSIVE", price:63550000,
+    memo:"12월 HOT CAR 조건 · 차량가 77,500,000원 / 12월 특별 할인 13,959,000원(18%)부터 / 최종차량가 63,550,000원 / 무이자 금융프로모션"},
+  e300: {model:"E 300 4MATIC EX", modelId:"e", trim:"E 300 4MATIC EXCLUSIVE", price:81528000,
+    memo:"12월 HOT CAR 조건 · 차량가 94,800,000원 / 12월 특별 할인 13,272,000원(14%)부터 / 최종차량가 81,528,000원 / 무이자 금융프로모션"},
+  sclass: {model:"S-Class", modelId:"s", trim:"S 450 4MATIC Long Exclusive", price:175400000,
+    memo:"12월 HOT CAR 조건 · 현재 타시는 S클래스 보유 중 · The New S클래스 구매 시 특별 재구매 6% / Trade-in 3% / 법인 재구매 시 2% → 최대 11% 할인 (S450 EX 175,400,000원 기준 할인액 최대 19,294,000원)"}
+};
+var HC_MS = 7000, hcIdx = 0, hcTimer = null, hcPaused = false, hcOver = false;
+var hcReduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+function hcBar(run){
+  var bar = $("hcBar");
+  if(!bar) return;
+  bar.style.animation = "none";
+  void bar.offsetWidth;
+  if(run){ bar.style.animation = "hcbar " + HC_MS + "ms linear forwards"; bar.style.animationPlayState = "running"; }
+}
+function hcStop(){
+  clearTimeout(hcTimer); hcTimer = null;
+  var bar = $("hcBar");
+  if(bar && bar.style.animation && bar.style.animation !== "none") bar.style.animationPlayState = "paused";
+}
+function hcStart(){
+  clearTimeout(hcTimer); hcTimer = null;
+  var bar = $("hcBar");
+  if(!bar) return;
+  if(hcReduced || hcPaused || hcOver || curRoute !== "home" || document.hidden) return;
+  hcBar(true);
+  hcTimer = setTimeout(function(){ hcGo(hcIdx + 1); }, HC_MS);
+}
+function hcGo(i){
+  var track = $("hcTrack");
+  if(!track) return;
+  var n = track.children.length;
+  if(!n) return;
+  hcIdx = ((i % n) + n) % n;
+  track.style.transform = "translateX(-" + (hcIdx * 100) + "%)";
+  $("hcIdx").textContent = String(hcIdx + 1);
+  Array.prototype.forEach.call(track.children, function(s, k){
+    var on = k === hcIdx;
+    s.setAttribute("aria-hidden", on ? "false" : "true");
+    try{ s.inert = !on; }catch(e){}
+  });
+  Array.prototype.forEach.call($("hcDots").children, function(b, k){
+    b.setAttribute("aria-current", k === hcIdx ? "true" : "false");
+  });
+  hcStart();
+}
+function hcSync(route){
+  if(!$("hcTrack")) return;
+  if(route === "home") hcStart(); else hcStop();
+}
+function hcBook(key){
+  var d = HOTCAR[key];
+  if(!d) return;
+  S.model = d.model; S.modelId = d.modelId; S.trim = d.trim; S.trimPrice = d.price;
+  var memo = String(S.memo || "").trim();
+  if(memo.indexOf("HOT CAR") < 0) memo = memo ? memo + "\n· " + d.memo : d.memo;
+  S.memo = memo;
+  ["model", "modelId", "trim", "trimPrice", "memo"].forEach(function(k){ save(k); });
+  renderNote();
+  goRoute("note");
+  toast(d.model + " 12월 조건을 상담노트에 담았습니다.");
+}
+(function hotcarInit(){
+  var root = $("hotcar"), view = $("hcView");
+  if(!root || !view) return;
+  $("hcPrev").addEventListener("click", function(){ hcGo(hcIdx - 1); });
+  $("hcNext").addEventListener("click", function(){ hcGo(hcIdx + 1); });
+  $("hcDots").addEventListener("click", function(e){
+    var b = e.target.closest("button");
+    if(!b) return;
+    var k = Array.prototype.indexOf.call($("hcDots").children, b);
+    if(k >= 0) hcGo(k);
+  });
+  view.addEventListener("keydown", function(e){
+    if(e.key === "ArrowLeft"){ e.preventDefault(); hcGo(hcIdx - 1); }
+    else if(e.key === "ArrowRight"){ e.preventDefault(); hcGo(hcIdx + 1); }
+  });
+  root.addEventListener("pointerenter", function(e){ if(e.pointerType === "mouse"){ hcOver = true; hcStop(); } });
+  root.addEventListener("pointerleave", function(e){ if(e.pointerType === "mouse"){ hcOver = false; hcStart(); } });
+  root.addEventListener("focusin", function(){ hcStop(); });
+  root.addEventListener("focusout", function(e){ if(!root.contains(e.relatedTarget) && !hcOver) hcStart(); });
+  var sx = null, sy = null;
+  view.addEventListener("pointerdown", function(e){
+    if(e.pointerType === "mouse") return;
+    sx = e.clientX; sy = e.clientY; hcPaused = true; hcStop();
+  });
+  view.addEventListener("pointerup", function(e){
+    if(sx === null) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    sx = null; sy = null; hcPaused = false;
+    if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) hcGo(hcIdx + (dx < 0 ? 1 : -1));
+    else hcStart();
+  });
+  view.addEventListener("pointercancel", function(){ sx = null; sy = null; hcPaused = false; hcStart(); });
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) hcStop(); else hcStart(); });
+  root.addEventListener("click", function(e){
+    var b = e.target.closest("[data-hotcar]");
+    if(b) hcBook(b.dataset.hotcar);
+  });
+  hcGo(0);
+})();
 
 /* ---------------- hero video (메르세데스-벤츠 코리아 캠페인 영상) ---------------- */
 var heroVideoAllowed = true;
