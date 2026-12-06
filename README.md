@@ -12,6 +12,8 @@ assets/app.js         동작 (화면 전환 라우터·상담노트·시승 신�
 assets/data.js        라인업·트림 가격·서비스센터 데이터
 assets/*.webp         메르세데스-벤츠 코리아 공식 모델 페이지 차량 이미지
 assets/business-card.jpg  명함 이미지
+assets/santa-2026.mp4 홈 히어로 배경 영상 (2026 크리스마스 캠페인 · 30초 · 무음 · 1920×784)
+assets/santa-poster.jpg 홈 히어로 영상 포스터 (영상 22초 장면)
 ```
 
 ## 자주 바꾸는 곳
@@ -56,9 +58,16 @@ git add . && git commit -m "..." && git push
 
 ## 홈 히어로 영상
 
-홈 첫 화면 배경 영상은 메르세데스-벤츠 코리아 공식 홈페이지(mercedes-benz.co.kr) 히어로의
-캠페인 mp4를 그대로 참조합니다(10초·무음·576×288, 자동재생 muted/playsinline).
+홈 첫 화면 배경 영상은 네이버에서 '벤츠'를 검색했을 때 나오는 메르세데스-벤츠 **브랜드검색 광고 영상**
+(2026 크리스마스 캠페인 '140 YEARS OF INNOVATION', 30초)입니다.
 
-- 주소: `assets`에 저장하지 않고 `index.html`의 `<video id="heroVideo">` `<source>`에 링크로 넣었습니다.
+- 원본: 네이버 브랜드검색 광고 영상 `videoId 5387B6461BC9D0D55CE019E3EE1BB08EFD89` (1080p 1920×1080, 30초)
+- 가공: 위아래 레터박스(검은 띠)를 잘라 1920×784로 크롭하고, 무음이라 오디오 트랙을 제거한 뒤 H.264(CRF 23)로 다시 인코딩했습니다.
+  결과 파일은 `assets/santa-2026.mp4` (약 9.1MB, faststart). 원본 MP4는 10.0MB였습니다.
+- `index.html`의 `<video id="heroVideo">`가 이 로컬 파일을 `muted loop playsinline autoplay`로 재생합니다.
+  포스터는 `assets/santa-poster.jpg`(영상 22초 장면: 산타 1호 AMG GT)이고, 재생이 시작되면 S-Class 이미지 대신
+  영상이 62% 투명도로 크로스페이드됩니다.
 - 영상이 로드되지 않거나 자동재생이 막히면(저전력 모드·모션 최소화 설정 등) 기존 S-Class 이미지가 그대로 보입니다.
-- 다른 영상으로 바꾸려면 그 `<source src="...">` 한 줄만 교체하면 됩니다.
+- 다른 영상으로 바꾸려면 `assets/`에 mp4를 넣고 그 `<source src="...">` 한 줄(과 `poster`)만 교체하면 됩니다.
+- 영상 안에 자막이 들어 있어 화면 아래쪽에 겹쳐 보일 수 있습니다. 히어로 텍스트 가독성은 `.hero-video`의 투명도와
+  `.hero-scrim` 그라데이션으로 조절합니다.
