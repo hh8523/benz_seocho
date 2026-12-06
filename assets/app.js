@@ -1,0 +1,591 @@
+/* =========================================================
+   메르세데스-벤츠 한성자동차 서초전시장 · 이종찬 부장
+   설정은 아래 CONFIG만 바꾸면 됩니다.
+   ========================================================= */
+var CONFIG = {
+  /* 카카오톡 오픈채팅 링크 — 받으시면 이 줄만 교체하세요.
+     예: "https://open.kakao.com/o/xxxxxxxx"  (비워두면 문자로 안내됩니다) */
+  kakaoOpenChatUrl: "",
+  phone: "01039935585",
+  phoneDash: "010-3993-5585",
+  phoneE164: "+821039935585",
+  naverBooking: "https://booking.naver.com/booking/13/bizes/1037074/items/5500441",
+  staffPin: "5061",           // 직원 전용 화면 비밀번호 (4자리)
+  dealer: {
+    name: "이종찬", title: "부장", en: "Jong-Chan Lee",
+    org: "메르세데스-벤츠 코리아 공식딜러 한성자동차(주)",
+    showroom: "한성자동차 서초전시장 영업4팀",
+    addr: "서울특별시 서초구 반포대로 52 (서초동)",
+    tel: "02-550-5000", direct: "02-550-5061",
+    email: "Jong-chan.lee@hansung.co.kr",
+    web: "www.hansung.co.kr"
+  }
+};
+
+/* ---------------- state ---------------- */
+var MB = window.MB;
+var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+var S = {
+  name: "", phone: "", plate: "", car: "", year: "", km: "",
+  model: "", modelId: "", trim: "", trimPrice: 0,
+  pay: "", memo: "",
+  tdModel: "", tdDate: "", tdTime: ""
+};
+var KEYS = ["name","phone","plate","car","year","km","model","modelId","trim","trimPrice","pay","memo","tdModel","tdDate","tdTime"];
+var photos = [];
+
+function load(){
+  KEYS.forEach(function(k){
+    try{ var v = localStorage.getItem("mb." + k); if(v !== null) S[k] = (k === "trimPrice") ? Number(v) || 0 : v; }catch(e){}
+  });
+}
+function save(k){
+  try{ localStorage.setItem("mb." + k, S[k] == null ? "" : S[k]); }catch(e){}
+}
+
+/* ---------------- helpers ---------------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function won(n){
+  n = Number(n) || 0;
+  if(!n) return "가격 문의";
+  var eok = Math.floor(n / 100000000);
+  var man = Math.round((n % 100000000) / 10000);
+  if(eok && man) return eok + "억 " + man.toLocaleString("ko-KR") + "만원";
+  if(eok) return eok + "억원";
+  return man.toLocaleString("ko-KR") + "만원";
+}
+function modelById(id){
+  for(var i = 0; i < MB.models.length; i++) if(MB.models[i].id === id) return MB.models[i];
+  return null;
+}
+var toastT;
+function toast(msg){
+  var el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){ el.classList.remove("show"); }, 2800);
+}
+function smsHref(body){
+  var p = CONFIG.phone;
+  return "sms:" + p + (isIOS ? "&body=" : "?body=") + encodeURIComponent(body || "");
+}
+function copyText(text, okMsg){
+  function done(){ toast(okMsg || "복사했습니다. 붙여넣어 주세요."); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ legacyCopy(text, done); });
+  } else legacyCopy(text, done);
+}
+function legacyCopy(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:-1000px;left:0;opacity:0";
+  document.body.appendChild(ta);
+  ta.select(); ta.setSelectionRange(0, text.length);
+  try{ document.execCommand("copy"); done(); }catch(e){ toast("복사가 막혔습니다. 내용을 길게 눌러 선택해 주세요."); }
+  document.body.removeChild(ta);
+}
+
+/* ---------------- header / menu ---------------- */
+(function(){
+  var hdr = $("hdr");
+  function onScroll(){
+    if(window.scrollY > 90) hdr.classList.remove("on-hero");
+    else hdr.classList.add("on-hero");
+  }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+  var menu = $("menu");
+  $("btnMenu").addEventListener("click", function(){
+    menu.classList.add("open");
+    document.body.style.overflow = "hidden";
+  });
+  menu.addEventListener("click", function(e){
+    if(e.target.closest("a")){ menu.classList.remove("open"); document.body.style.overflow = ""; }
+  });
+})();
+
+/* ---------------- sheets ---------------- */
+function openSheet(id){
+  $(id).classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeSheet(id){
+  $(id).classList.remove("open");
+  document.body.style.overflow = "";
+}
+document.addEventListener("click", function(e){
+  var t = e.target;
+  if(t.closest("[data-close]")){
+    var sheet = t.closest(".sheet");
+    if(sheet){ sheet.classList.remove("open"); document.body.style.overflow = ""; }
+  }
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape"){
+    document.querySelectorAll(".sheet.open").forEach(function(s){ s.classList.remove("open"); });
+    $("menu").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+});
+
+/* ---------------- lineup ---------------- */
+var curCat = "all";
+function renderFilters(){
+  $("filters").innerHTML = MB.cats.map(function(c){
+    return '<button data-cat="' + c.k + '" aria-pressed="' + (c.k === curCat) + '">' + esc(c.n) + "</button>";
+  }).join("");
+}
+function cardHTML(m){
+  var hasImg = !!m.img;
+  var price = m.min ? "<b>" + won(m.min) + "</b>부터" : "가격 · 트림 상담";
+  return '<button class="card' + (hasImg ? "" : " noimg") + '" data-model="' + m.id + '">' +
+    (hasImg
+      ? '<img class="card-img" src="' + m.img + '" alt="' + esc(m.name) + '" loading="lazy"><span class="card-veil"></span>'
+      : '<span class="mark">' + esc(m.en) + "</span>") +
+    '<span class="card-body">' +
+      '<span class="card-cat">' + esc(m.sub) + "</span>" +
+      "<h3>" + esc(m.name) + "</h3>" +
+      '<span class="price">' + price + "</span>" +
+    "</span></button>";
+}
+function renderGrid(){
+  var list = MB.models.filter(function(m){ return curCat === "all" || m.cat === curCat; });
+  $("grid").innerHTML = list.map(cardHTML).join("");
+  $("lineupStat").innerHTML = MB.models.length + "개 라인업 · " + MB.trimCount + "개 트림<br>공식 가격표 " + MB.priceDate;
+}
+$("filters").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-cat]");
+  if(!b) return;
+  curCat = b.dataset.cat;
+  Array.prototype.forEach.call($("filters").children, function(x){
+    x.setAttribute("aria-pressed", x.dataset.cat === curCat);
+  });
+  renderGrid();
+});
+
+/* ---------------- model sheet ---------------- */
+var curModel = null;
+function openModel(id){
+  var m = modelById(id);
+  if(!m) return;
+  curModel = m;
+  $("shName").innerHTML = esc(m.name) + '<span>' + esc(m.en) + "</span>";
+  $("shHero").innerHTML = m.img ? '<img src="' + m.img + '" alt="' + esc(m.name) + '">' : "";
+  $("shSub").textContent = m.sub;
+  $("shLine").textContent = m.line;
+  var brands = {};
+  m.trims.forEach(function(t){ brands[t.b] = (brands[t.b] || 0) + 1; });
+  var chips = [];
+  if(brands.BENZ) chips.push('<span class="mb">메르세데스-벤츠 ' + brands.BENZ + "트림</span>");
+  if(brands.AMG) chips.push('<span class="amg">Mercedes-AMG ' + brands.AMG + "트림</span>");
+  if(brands.Maybach) chips.push('<span class="amg">Mercedes-Maybach ' + brands.Maybach + "트림</span>");
+  chips.push("<span>" + (m.min ? won(m.min) + " ~ " + won(m.max) : "가격은 상담 안내") + "</span>");
+  $("shChips").innerHTML = chips.join("");
+
+  $("shTrims").innerHTML = m.trims.length
+    ? m.trims.map(function(t){
+        var nm = t.t.replace(/^Mercedes-AMG /, "").replace(/^Mercedes-Maybach /, "");
+        var tag = t.b === "AMG" ? '<span class="pill" style="border-color:rgba(216,192,138,.35);color:#D8C08A">AMG</span>'
+                : t.b === "Maybach" ? '<span class="pill" style="border-color:rgba(216,192,138,.35);color:#D8C08A">Maybach</span>' : "";
+        return '<div class="note-bd" style="padding:0"><div class="row"><dt style="display:flex;gap:6px;align-items:center">' + esc(nm) + tag +
+          "</dt><dd>" + won(t.p) + "</dd></div></div>";
+      }).join("")
+    : '<p class="hint">공식 가격표에 트림이 아직 게재되지 않았습니다. 최신 트림과 가격은 상담으로 안내드립니다.</p>';
+
+  $("shOfficial").href = m.url;
+  $("shSms").href = smsHref("[" + m.name + "] 상담 문의드립니다. (" + CONFIG.dealer.name + " " + CONFIG.dealer.title + ")\n· 성함:\n· 연락처:\n· 관심 트림:");
+  openSheet("sheet");
+}
+$("grid").addEventListener("click", function(e){
+  var b = e.target.closest("[data-model]");
+  if(b) openModel(b.dataset.model);
+});
+$("shAdd").addEventListener("click", function(){
+  if(!curModel) return;
+  S.model = curModel.name;
+  S.modelId = curModel.id;
+  S.trim = (curModel.trims[0] && curModel.trims[0].t) || "";
+  S.trimPrice = (curModel.trims[0] && curModel.trims[0].p) || 0;
+  save("model"); save("modelId"); save("trim"); save("trimPrice");
+  closeSheet("sheet");
+  renderNote();
+  document.getElementById("note").scrollIntoView({behavior:"smooth", block:"start"});
+  toast(curModel.name + " 차종을 상담노트에 담았습니다.");
+});
+
+/* ---------------- price appendix ---------------- */
+function renderAppendix(){
+  $("appendix").innerHTML = MB.appendix.map(function(g, i){
+    return '<details style="border-top:1px solid var(--line);padding:4px 0">' +
+      '<summary style="list-style:none;display:flex;justify-content:space-between;align-items:center;padding:11px 2px;font-size:13px;font-weight:600;cursor:pointer">' +
+        esc(g.g) + '<span style="font-size:11px;color:var(--muted-2);font-weight:400">' + g.trims.length + "트림 · " + won(g.trims[0].p) + "부터</span></summary>" +
+      g.trims.map(function(t){
+        var nm = t.t.replace(/^Mercedes-AMG /, "").replace(/^Mercedes-Maybach /, "");
+        var pre = t.b === "AMG" ? "AMG " : (t.b === "Maybach" ? "Maybach " : "");
+        return '<div class="note-bd" style="padding:0"><div class="row"><dt>' + esc(pre + nm) + "</dt><dd>" + won(t.p) + "</dd></div></div>";
+      }).join("") +
+    "</details>";
+  }).join("");
+}
+
+/* ---------------- quote / pay ---------------- */
+$("payGrid").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-pay]");
+  if(!b) return;
+  S.pay = b.dataset.pay === S.pay ? "" : b.dataset.pay;
+  save("pay");
+  Array.prototype.forEach.call($("payGrid").children, function(x){
+    x.setAttribute("aria-pressed", x.dataset.pay === S.pay);
+  });
+  renderNote();
+});
+
+/* ---------------- trade-in photos ---------------- */
+function renderShots(){
+  var labels = ["등록증", "실외 앞", "실외 뒤", "측면", "실내", "계기판"];
+  $("shots").innerHTML = labels.map(function(l, i){
+    var f = photos[i];
+    if(f) return '<div class="shot on" data-slot="' + i + '"><img src="' + f.url + '" alt="' + l + '"></div>';
+    return '<button class="shot" data-slot="' + i + '" type="button"><span>' + l + "</span></button>";
+  }).join("") + '<input type="file" id="photoInput" accept="image/*" multiple hidden>';
+  $("photoInput").addEventListener("change", function(e){
+    var files = Array.prototype.slice.call(e.target.files || []);
+    files.forEach(function(file){
+      if(photos.length >= 6) return;
+      photos.push({file: file, url: URL.createObjectURL(file)});
+    });
+    renderShots();
+    renderNote();
+    if(files.length) toast("사진 " + photos.length + "장이 담겼습니다.");
+  });
+}
+$("shots").addEventListener("click", function(e){
+  var slot = e.target.closest("[data-slot]");
+  if(!slot) return;
+  var idx = Number(slot.dataset.slot);
+  if(photos[idx]){
+    photos.splice(idx, 1);
+    renderShots(); renderNote();
+  } else {
+    $("photoInput").click();
+  }
+});
+$("btnSharePhotos").addEventListener("click", function(){
+  var body = tradeSummary() + "\n\n사진은 이어서 첨부해 주세요.";
+  if(photos.length && navigator.canShare && navigator.canShare({files: photos.map(function(p){ return p.file; })})){
+    navigator.share({files: photos.map(function(p){ return p.file; }), text: body})
+      .catch(function(){ copyText(body, "요약을 복사했습니다. 사진은 직접 첨부해 주세요."); });
+  } else {
+    copyText(body, photos.length ? "요약을 복사했습니다. 사진은 직접 첨부해 주세요." : "요약을 복사했습니다.");
+  }
+});
+
+/* ---------------- test drive ---------------- */
+function renderTdModels(){
+  $("fTdModel").innerHTML = '<option value="">선택</option>' + MB.models.map(function(m){
+    return '<option value="' + esc(m.name) + '"' + (S.tdModel === m.name ? " selected" : "") + ">" + esc(m.name) + "</option>";
+  }).join("");
+}
+
+/* ---------------- note ---------------- */
+function noteFields(){
+  return [
+    {k:"model", label:"관심 차종"},
+    {k:"pay", label:"결제 방식"},
+    {k:"name", label:"고객 성함"},
+    {k:"phone", label:"연락처"},
+    {k:"car", label:"보유 차량"},
+    {k:"tdDate", label:"시승 희망일"},
+    {k:"tdTime", label:"시승 희망 시간"},
+    {k:"memo", label:"메모"},
+    {k:"photos", label:"차량 사진"}
+  ];
+}
+function valueOf(k){
+  if(k === "photos") return photos.length ? photos.length + "장" : "";
+  if(k === "car") return [S.plate, S.car, S.year ? S.year + "년식" : "", S.km ? S.km + "km" : ""].filter(Boolean).join(" · ");
+  return S[k] || "";
+}
+function filledCount(){
+  return noteFields().filter(function(f){ return valueOf(f.k); }).length;
+}
+function renderNote(){
+  var rows = noteFields().map(function(f){
+    var v = valueOf(f.k);
+    return '<div class="row"><dt>' + f.label + "</dt><dd" + (v ? "" : ' class="empty"') + ">" + (v ? esc(v) : "미입력") + "</dd></div>";
+  }).join("");
+  $("noteBody").innerHTML = rows;
+  var n = filledCount();
+  $("noteCount").textContent = n + " / 9";
+  $("noteBar").style.width = (n / 9 * 100) + "%";
+  $("bbarDot").textContent = String(n);
+  $("bbarDot").classList.toggle("on", n > 0);
+}
+function noteSummary(){
+  var L = [];
+  L.push("[메르세데스-벤츠 서초 · 상담 신청]");
+  L.push("· 성함: " + (S.name || "-"));
+  L.push("· 연락처: " + (S.phone || "-"));
+  L.push("· 관심 차종: " + (S.model ? S.model + (S.trim ? " / " + S.trim : "") : "-"));
+  L.push("· 결제 방식: " + (S.pay || "-"));
+  var car = [S.plate, S.car, S.year ? S.year + "년식" : "", S.km ? S.km + "km" : ""].filter(Boolean).join(" · ");
+  if(car) L.push("· 보유 차량: " + car);
+  if(S.tdDate || S.tdTime) L.push("· 시승 희망: " + [S.tdDate, S.tdTime].filter(Boolean).join(" "));
+  if(photos.length) L.push("· 차량 사진: " + photos.length + "장 (이어서 첨부)");
+  if(S.memo) L.push("· 메모: " + S.memo);
+  L.push("");
+  L.push("보낸 곳: 한성자동차 서초전시장 " + CONFIG.dealer.name + " " + CONFIG.dealer.title + " " + CONFIG.phoneDash);
+  return L.join("\n");
+}
+function tradeSummary(){
+  var car = [S.plate, S.car, S.year ? S.year + "년식" : "", S.km ? S.km + "km" : ""].filter(Boolean).join(" · ");
+  return "[내 차 시세 문의]\n· 보유 차량: " + (car || "-") + "\n· 관심 차종: " + (S.model || "-") +
+    "\n· 성함: " + (S.name || "-") + "\n· 연락처: " + (S.phone || "-") +
+    "\n보낸 곳: 한성자동차 서초전시장 " + CONFIG.dealer.name + " " + CONFIG.dealer.title;
+}
+function tdSummary(){
+  return "[시승 신청]\n· 차종: " + (S.tdModel || "-") + "\n· 희망 일시: " + ([S.tdDate, S.tdTime].filter(Boolean).join(" ") || "-") +
+    "\n· 성함: " + (S.name || "-") + "\n· 연락처: " + (S.phone || "-") +
+    "\n· 장소: 한성자동차 서초전시장 (서울 서초구 반포대로 52)" +
+    "\n보낸 곳: " + CONFIG.dealer.name + " " + CONFIG.dealer.title;
+}
+
+/* 저장 + 전송 기록 */
+function pushNote(text, kind){
+  try{
+    var arr = JSON.parse(localStorage.getItem("mb.notes") || "[]");
+    arr.unshift({ts: Date.now(), kind: kind || "note", text: text});
+    localStorage.setItem("mb.notes", JSON.stringify(arr.slice(0, 40)));
+  }catch(e){}
+}
+
+/* ---------------- bind inputs ---------------- */
+function bindInput(id, key, after){
+  var el = $(id);
+  if(!el) return;
+  if(el.value === "" && S[key]) el.value = S[key];
+  el.addEventListener("input", function(){
+    S[key] = el.value;
+    save(key);
+    if(after) after();
+    renderNote();
+  });
+}
+bindInput("fNameB", "name");
+bindInput("fPhoneB", "phone");
+bindInput("fMemo", "memo");
+bindInput("fNameA", "name");
+bindInput("fPhoneA", "phone");
+bindInput("fPlate", "plate");
+bindInput("fCar", "car");
+bindInput("fYear", "year");
+bindInput("fKm", "km");
+bindInput("fTdDate", "tdDate");
+$("fTdModel").addEventListener("change", function(){ S.tdModel = this.value; save("tdModel"); renderNote(); });
+$("fTdTime").addEventListener("change", function(){ S.tdTime = this.value; save("tdTime"); renderNote(); });
+
+/* 시승 신청서 */
+$("btnTestDrive").addEventListener("click", function(){
+  if(!S.tdModel && S.model){ S.tdModel = S.model; save("tdModel"); renderTdModels(); }
+  if(!S.tdModel || !S.tdDate || !S.tdTime){
+    toast("차종 · 날짜 · 시간을 먼저 선택해 주세요.");
+    return;
+  }
+  var rows = [
+    ["차종", S.tdModel], ["희망 일시", S.tdDate + " " + S.tdTime],
+    ["성함", S.name || "-"], ["연락처", S.phone || "-"],
+    ["장소", "서초전시장 · 반포대로 52"]
+  ];
+  $("tdcRows").innerHTML = rows.map(function(r){
+    return "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>";
+  }).join("");
+  $("tdCard").hidden = false;
+  $("btnTdSms").onclick = function(){
+    pushNote(tdSummary(), "testdrive");
+    location.href = smsHref(tdSummary());
+  };
+  $("btnTdCopy").onclick = function(){ copyText(tdSummary(), "시승 신청 내용을 복사했습니다."); };
+  $("tdCard").scrollIntoView({behavior:"smooth", block:"center"});
+});
+
+/* 상담노트 전송 */
+$("btnStepNote").addEventListener("click", gotoNote);
+$("btnStepNote2").addEventListener("click", gotoNote);
+function gotoNote(){
+  renderNote();
+  document.getElementById("note").scrollIntoView({behavior:"smooth", block:"start"});
+  toast("작성한 내용을 상담노트에 담았습니다.");
+}
+$("btnSendNote").addEventListener("click", function(){
+  var text = noteSummary();
+  pushNote(text, "note");
+  location.href = smsHref(text);
+});
+$("btnCopyNote").addEventListener("click", function(){
+  copyText(noteSummary(), "상담 요약을 복사했습니다.");
+});
+$("btnKakaoNote").addEventListener("click", function(){
+  copyText(noteSummary(), "요약을 복사했습니다.");
+  if(CONFIG.kakaoOpenChatUrl){
+    window.open(CONFIG.kakaoOpenChatUrl, "_blank", "noopener");
+    toast("카톡이 열리면 복사한 내용을 붙여넣어 주세요.");
+  } else {
+    toast("오픈채팅 링크 준비 중입니다. 복사한 내용을 문자로 보내주세요.");
+  }
+});
+$("btnReset").addEventListener("click", function(){
+  KEYS.forEach(function(k){ S[k] = (k === "trimPrice") ? 0 : ""; try{ localStorage.removeItem("mb." + k); }catch(e){} });
+  photos = [];
+  ["fNameB","fPhoneB","fMemo","fNameA","fPhoneA","fPlate","fCar","fYear","fKm","fTdDate"].forEach(function(id){ if($(id)) $(id).value = ""; });
+  $("fTdModel").value = ""; $("fTdTime").value = "";
+  Array.prototype.forEach.call($("payGrid").children, function(x){ x.setAttribute("aria-pressed", false); });
+  renderShots(); renderNote();
+  toast("새 상담노트를 시작합니다.");
+});
+
+/* 문자 링크 (data-sms) */
+document.addEventListener("click", function(e){
+  var a = e.target.closest("a[data-sms]");
+  if(!a) return;
+  e.preventDefault();
+  location.href = smsHref(a.dataset.sms);
+});
+
+/* ---------------- service centers ---------------- */
+var svcRegion = "all", svcQuery = "";
+function renderCenters(){
+  var list = MB.centers.filter(function(c){
+    var okR = svcRegion === "all" || c.region === svcRegion;
+    var q = svcQuery.trim();
+    var okQ = !q || (c.name + " " + c.addr).indexOf(q) >= 0;
+    return okR && okQ;
+  });
+  $("svcList").innerHTML = list.length ? list.map(function(c){
+    return '<div class="center">' +
+      '<div class="top"><h4>' + esc(c.name) + '</h4><span class="region">' + esc(c.region) + "</span></div>" +
+      '<p class="addr">' + esc(c.addr) + "</p>" +
+      '<p class="meta">' + esc(c.tel) + " · " + esc(c.hours) + "</p>" +
+      '<div class="acts">' +
+        '<a class="btn btn-light" href="tel:' + c.tel.replace(/-/g, "") + '">전화 예약</a>' +
+        '<a class="btn btn-line" href="https://www.mercedes-benz.co.kr/passengercars/services/online-appointment-booking.html" target="_blank" rel="noopener">온라인 예약</a>' +
+        '<a class="btn btn-line" href="' + smsHref("[서비스 점검 문의] " + c.name + "\n· 차량번호: \n· 성함: ") + '">담당자 문자</a>' +
+      "</div></div>";
+  }).join("") : '<p class="hint" style="padding:10px 2px">검색 결과가 없습니다. 지역을 바꾸거나 센터 이름을 다시 확인해 주세요.</p>';
+}
+$("svcFilters").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-region]");
+  if(!b) return;
+  svcRegion = b.dataset.region;
+  Array.prototype.forEach.call($("svcFilters").children, function(x){
+    x.setAttribute("aria-pressed", x.dataset.region === svcRegion);
+  });
+  renderCenters();
+});
+$("svcSearch").addEventListener("input", function(){ svcQuery = this.value; renderCenters(); });
+
+/* ---------------- vCard / contact ---------------- */
+$("btnVcard").addEventListener("click", function(){
+  var d = CONFIG.dealer;
+  var v = "BEGIN:VCARD\r\nVERSION:3.0\r\n" +
+    "N:" + d.name + ";" + d.en + ";;;\r\n" +
+    "FN:" + d.en + " (" + d.name + " " + d.title + ")\r\n" +
+    "ORG:" + d.org + "; " + d.showroom + "\r\n" +
+    "TITLE:세일즈 컨설턴트\r\n" +
+    "TEL;TYPE=CELL:" + CONFIG.phoneDash + "\r\n" +
+    "TEL;TYPE=WORK,VOICE:" + d.direct + "\r\n" +
+    "TEL;TYPE=WORK,VOICE:" + d.tel + "\r\n" +
+    "EMAIL;TYPE=WORK:" + d.email + "\r\n" +
+    "ADR;TYPE=WORK:;;" + d.addr + ";서초구;서울특별시;06652;대한민국\r\n" +
+    "URL:https://" + d.web + "\r\n" +
+    "END:VCARD\r\n";
+  var blob = new Blob([v], {type:"text/vcard;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "이종찬_부장_한성자동차_서초.vcf";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast("연락처 파일(.vcf)을 내려받았습니다. 열어서 저장해 주세요.");
+});
+$("btnCopyContact").addEventListener("click", function(){
+  copyText("이종찬 부장 · 한성자동차 서초전시장 영업4팀\nM " + CONFIG.phoneDash + "\nD 02-550-5061 · T 02-550-5000\n" +
+    "서울 서초구 반포대로 52 (서초동)\n" + CONFIG.dealer.email, "연락처를 복사했습니다.");
+});
+
+/* ---------------- staff ---------------- */
+function openAdmin(title){
+  $("adminTitle").innerHTML = title + " <span>직원 전용</span>";
+  $("adminBody").hidden = true;
+  $("adminPin").value = "";
+  openSheet("adminSheet");
+}
+$("btnAdminOpen").addEventListener("click", function(e){ e.preventDefault(); openAdmin("상담노트 관리"); });
+$("btnHubOpen").addEventListener("click", function(e){ e.preventDefault(); openAdmin("업무 허브"); });
+$("btnHubOpen2").addEventListener("click", function(e){ e.preventDefault(); openAdmin("업무 허브"); });
+$("adminLoad").addEventListener("click", function(){
+  if($("adminPin").value.trim() !== String(CONFIG.staffPin)){
+    toast("비밀번호가 맞지 않습니다.");
+    return;
+  }
+  var arr = [];
+  try{ arr = JSON.parse(localStorage.getItem("mb.notes") || "[]"); }catch(e){}
+  $("adminList").innerHTML = arr.length ? arr.map(function(n, i){
+    var d = new Date(n.ts);
+    var label = n.kind === "testdrive" ? "시승 신청" : "상담노트";
+    return '<div class="staffitem"><button class="x" data-del="' + i + '" aria-label="삭제">삭제</button>' +
+      "<b>" + label + "</b> · " + d.toLocaleString("ko-KR") +
+      '<div class="m" style="white-space:pre-wrap">' + esc(n.text).slice(0, 400) + "</div>" +
+      '<div style="margin-top:8px;display:flex;gap:6px"><button class="btn btn-line sm" data-copy="' + i + '">복사</button></div></div>';
+  }).join("") : '<p class="hint">이 브라우저에 저장된 상담노트가 없습니다.</p>';
+  $("adminBody").hidden = false;
+});
+$("adminList").addEventListener("click", function(e){
+  var arr = [];
+  try{ arr = JSON.parse(localStorage.getItem("mb.notes") || "[]"); }catch(e2){}
+  var c = e.target.closest("[data-copy]");
+  if(c){ copyText(arr[Number(c.dataset.copy)].text, "복사했습니다."); return; }
+  var d = e.target.closest("[data-del]");
+  if(d){
+    arr.splice(Number(d.dataset.del), 1);
+    try{ localStorage.setItem("mb.notes", JSON.stringify(arr)); }catch(e3){}
+    $("adminLoad").click();
+  }
+});
+
+/* ---------------- active nav ---------------- */
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll(".bbar a"));
+  var targets = links.map(function(a){ return document.querySelector(a.getAttribute("href")); });
+  if(!("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var i = targets.indexOf(en.target);
+      if(i < 0) return;
+      links.forEach(function(l){ l.classList.remove("on"); });
+      links[i].classList.add("on");
+    });
+  }, {rootMargin:"-45% 0px -50% 0px"});
+  targets.forEach(function(t){ if(t) io.observe(t); });
+})();
+
+/* ---------------- boot ---------------- */
+load();
+renderFilters();
+renderGrid();
+renderAppendix();
+renderTdModels();
+renderShots();
+renderNote();
+renderCenters();
+$("priceDate").textContent = MB.priceDate;
+Array.prototype.forEach.call($("payGrid").children, function(x){
+  x.setAttribute("aria-pressed", x.dataset.pay === S.pay);
+});
+if(S.tdModel) $("fTdModel").value = S.tdModel;
+if(S.tdTime) $("fTdTime").value = S.tdTime;
