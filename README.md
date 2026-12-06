@@ -62,6 +62,8 @@ git add . && git commit -m "..." && git push
 (2026 크리스마스 캠페인 '140 YEARS OF INNOVATION', 30초)입니다.
 
 - 원본: 네이버 브랜드검색 광고 영상 `videoId 5387B6461BC9D0D55CE019E3EE1BB08EFD89` (1080p 1920×1080, 30초)
+  - 모바일 검색(m.search.naver.com) 쪽 광고는 `videoId C24CD58FF88E3F5F202D15494B027E98D7DB`로 같은 30초 영상입니다(프레임 SSIM 0.99).
+  - 네이버 플레이어 주소는 서명(__gda__)이 만료되므로 핫링크하지 않고 파일을 내려받아 저장했습니다.
 - 가공: 위아래 레터박스(검은 띠)를 잘라 1920×784로 크롭하고, 무음이라 오디오 트랙을 제거한 뒤 H.264(CRF 23)로 다시 인코딩했습니다.
   결과 파일은 `assets/santa-2026.mp4` (약 9.1MB, faststart). 원본 MP4는 10.0MB였습니다.
 - `index.html`의 `<video id="heroVideo">`가 이 로컬 파일을 `muted loop playsinline autoplay`로 재생합니다.
