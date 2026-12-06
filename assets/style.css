@@ -277,7 +277,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 
 /* ---------- business card ---------- */
 .bcard{display:block;width:100%;border-radius:14px;border:1px solid var(--line);margin-top:14px;background:#000}
-.bcard img{width:100%;aspect-ratio:1160/620;object-fit:cover}
+.bcard img{width:100%;aspect-ratio:1169/730;object-fit:contain;background:#000}
 
 /* ---------- footer / bbar ---------- */
 footer{margin-top:44px;padding:26px 0 34px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted-2);line-height:1.8}
