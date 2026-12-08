@@ -873,7 +873,7 @@ function syncHeroVideo(route){
   document.addEventListener("touchstart", function(){ if(curRoute === "home") heroYtPlay(); }, { passive: true, once: true });
   document.addEventListener("scroll", function(){ if(curRoute === "home") heroYtPlay(); }, { passive: true, once: true });
   /* 홈으로 시작한 경우에만 플레이어를 만든다(다른 화면에서 데이터를 쓰지 않도록) */
-  syncHeroVideo(curRoute);
+  syncHeroVideo(routeOfHash(location.hash));
   /* 유튜브 API가 8초 안에 준비되지 않으면 포스터 정지 화면 + 재생 버튼 */
   setTimeout(function(){ if(!heroYtPlaying) heroShowPlay(true); }, 8000);
 })();
