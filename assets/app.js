@@ -743,10 +743,15 @@ function hcBook(key){
 /* ---------------- hero video (메르세데스-벤츠 «The new GLE» 공식 필름) ---------------- */
 var heroVideoAllowed = true;   /* 자동재생을 켜 둘지(동작 줄이기 설정이면 false) */
 function heroShowPlay(show){
-  var b = $("heroPlay");
+  var b = $("heroPlay"), hero = $("top");
   if(!b) return;
-  if(show && curRoute === "home") b.removeAttribute("hidden");
-  else b.setAttribute("hidden", "");
+  if(show && curRoute === "home"){
+    b.removeAttribute("hidden");
+    if(hero) hero.classList.add("on-idle");   /* 자동재생이 막혀 있으면 포스터를 정지 화면으로 보여 줌 */
+  } else {
+    b.setAttribute("hidden", "");
+    if(hero) hero.classList.remove("on-idle");
+  }
 }
 function heroTryPlay(forced){
   var v = $("heroVideo");
