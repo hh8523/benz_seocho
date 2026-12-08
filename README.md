@@ -12,8 +12,9 @@ assets/app.js         동작 (화면 전환 라우터·상담노트·시승 신�
 assets/data.js        라인업·트림 가격·서비스센터 데이터
 assets/*.webp         메르세데스-벤츠 코리아 공식 모델 페이지 차량 이미지
 assets/business-card.jpg  명함 이미지
-assets/santa-2026.mp4 홈 히어로 배경 영상 (2026 크리스마스 캠페인 · 30초 · 무음 · 1920×784)
-assets/santa-poster.jpg 홈 히어로 영상 포스터 (영상 22초 장면)
+assets/hero-gle-2026.mp4 홈 히어로 배경 영상 (The new Mercedes-Benz GLE 공식 필름 · 11.4초 · 무음 · 1920×1080)
+assets/hero-gle-2026-720.mp4 같은 영상의 모바일용 720p (1280×720 · 1.3MB)
+assets/hero-gle-2026-poster.jpg 홈 히어로 영상 포스터 (영상 첫 장면)
 ```
 
 ## 자주 바꾸는 곳
@@ -72,18 +73,18 @@ git add . && git commit -m "..." && git push
 
 ## 홈 히어로 영상
 
-홈 첫 화면 배경 영상은 네이버에서 '벤츠'를 검색했을 때 나오는 메르세데스-벤츠 **브랜드검색 광고 영상**
-(2026 크리스마스 캠페인 '140 YEARS OF INNOVATION', 30초)입니다.
+홈 첫 화면 배경 영상은 메르세데스-벤츠가 **신형 GLE(GLE 500e, V167 PAD PHEV)**를 소개할 때 쓰는 공식 필름을
+11초 무음 루프로 잘라 쓴 것입니다. 2026-12-08 현재 mercedes-benz.co.kr 홈페이지 첫 화면(`The new Mercedes-Benz GLE`)에
+걸려 있는 모델과 같은 차(신형 GLE PHEV, Ireland Mid Green)입니다.
 
-- 원본: 네이버 브랜드검색 광고 영상 `videoId 5387B6461BC9D0D55CE019E3EE1BB08EFD89` (1080p 1920×1080, 30초)
-  - 모바일 검색(m.search.naver.com) 쪽 광고는 `videoId C24CD58FF88E3F5F202D15494B027E98D7DB`로 같은 30초 영상입니다(프레임 SSIM 0.99).
-  - 네이버 플레이어 주소는 서명(__gda__)이 만료되므로 핫링크하지 않고 파일을 내려받아 저장했습니다.
-- 가공: 위아래 레터박스(검은 띠)를 잘라 1920×784로 크롭하고, 무음이라 오디오 트랙을 제거한 뒤 H.264(CRF 23)로 다시 인코딩했습니다.
-  결과 파일은 `assets/santa-2026.mp4` (약 9.1MB, faststart). 원본 MP4는 10.0MB였습니다.
-- `index.html`의 `<video id="heroVideo">`가 이 로컬 파일을 `muted loop playsinline autoplay`로 재생합니다.
-  포스터는 `assets/santa-poster.jpg`(영상 22초 장면: 산타 1호 AMG GT)이고, 재생이 시작되면 S-Class 이미지 대신
-  영상이 62% 투명도로 크로스페이드됩니다.
-- 영상이 로드되지 않거나 자동재생이 막히면(저전력 모드·모션 최소화 설정 등) 기존 S-Class 이미지가 그대로 보입니다.
-- 다른 영상으로 바꾸려면 `assets/`에 mp4를 넣고 그 `<source src="...">` 한 줄(과 `poster`)만 교체하면 됩니다.
-- 영상 안에 자막이 들어 있어 화면 아래쪽에 겹쳐 보일 수 있습니다. 히어로 텍스트 가독성은 `.hero-video`의 투명도와
-  `.hero-scrim` 그라데이션으로 조절합니다.
+- 원본: Mercedes-Benz Media(메르세데스-벤츠 AG 보도자료 영상) `Press Test Drive GLE/GLS Colorado 2026 – GLE 500e Ireland Mid Green Metallic`
+  · `media.mercedes-benz.com/en/article/60f5fd05-6dd1-49e2-b6db-c5d2240cae18` · 원본 3840×2160 (2.46GB)
+- 가공: 4K 원본에서 16초 구간을 1920×1080으로 내려받아, 앞뒤 0.6초를 크로스페이드해 끊김 없이 반복되도록 11.4초로 잘랐습니다.
+  H.264 High/yuv420p·faststart·무음, CRF 26(최대 2.6Mbps) → `assets/hero-gle-2026.mp4` 3.4MB.
+  모바일(폭 700px 이하)은 `assets/hero-gle-2026-720.mp4`(1280×720, 1.3MB)를 먼저 받습니다.
+- `index.html`의 `<video id="heroVideo">`가 `muted loop playsinline autoplay preload="auto"`로 재생하고, 재생이 시작되면
+  S-Class 이미지 대신 영상이 62% 투명도로 크로스페이드됩니다. 포스터는 `assets/hero-gle-2026-poster.jpg`(영상 첫 장면).
+- 자동재생이 막히면(iOS 저전력 모드·카톡 인앱 브라우저·데이터 절약) 히어로 오른쪽 위에 `영상 재생` 버튼이 뜹니다.
+  누르면 바로 재생되고, 첫 터치·스크롤에서도 자동으로 한 번 더 재생을 시도합니다.
+  아이폰 '동작 줄이기'(prefers-reduced-motion)가 켜져 있으면 자동재생하지 않고 포스터와 `영상 재생` 버튼만 보여 줍니다.
+- 다른 영상으로 바꾸려면 `assets/`에 mp4를 넣고 `<source src="...">`와 `poster`만 교체하면 됩니다.

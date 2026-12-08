@@ -120,6 +120,12 @@ html:not([data-route]) #view-home{display:block}
 .hero-video{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center 46%;
   opacity:0;transition:opacity 1.1s var(--ease);pointer-events:none}
 .hero.on-video .hero-video{opacity:.62}
+.hero-play{position:absolute;top:calc(var(--hdr) + 10px);right:16px;z-index:4;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 15px;border-radius:999px;
+  background:rgba(14,16,19,.62);border:1px solid rgba(255,255,255,.22);color:var(--ink);font-size:12px;font-weight:600;letter-spacing:.02em;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;transition:background .2s,border-color .2s}
+.hero-play::before{content:"";width:0;height:0;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.hero-play:hover{background:rgba(26,29,34,.82);border-color:rgba(255,255,255,.4)}
+.hero-play[hidden]{display:none}
 .hero.on-video .hero-car{opacity:0;transition:opacity .9s var(--ease)}
 .hero-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;
   background:linear-gradient(180deg,rgba(8,9,11,.66) 0%,rgba(8,9,11,.32) 40%,rgba(8,9,11,.62) 74%,#08090B 100%),
@@ -455,5 +461,4 @@ details[open] > summary{color:#fff}
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
   html{scroll-behavior:auto}
-  .hero-video{display:none}
 }

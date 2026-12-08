@@ -37,9 +37,11 @@
   <div class="hero" id="top">
     <div class="hero-glow"></div>
     <img class="hero-car" src="assets/s.webp" alt="메르세데스-벤츠 S-Class" fetchpriority="high">
-    <video class="hero-video" id="heroVideo" muted loop playsinline autoplay preload="auto" poster="assets/santa-poster.jpg" aria-hidden="true" tabindex="-1">
-      <source src="assets/santa-2026.mp4" type="video/mp4">
+    <video class="hero-video" id="heroVideo" muted loop playsinline webkit-playsinline autoplay preload="auto" poster="assets/hero-gle-2026-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture>
+      <source src="assets/hero-gle-2026-720.mp4" type="video/mp4" media="(max-width: 700px)">
+      <source src="assets/hero-gle-2026.mp4" type="video/mp4">
     </video>
+    <button class="hero-play" id="heroPlay" type="button" aria-label="메인 영상 재생" hidden>영상 재생</button>
     <div class="hero-scrim"></div>
     <div class="hero-copy">
       <p class="hero-tag">한성자동차 서초전시장 · 영업4팀</p>

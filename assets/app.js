@@ -740,27 +740,53 @@ function hcBook(key){
   hcGo(0);
 })();
 
-/* ---------------- hero video (메르세데스-벤츠 코리아 캠페인 영상) ---------------- */
-var heroVideoAllowed = true;
+/* ---------------- hero video (메르세데스-벤츠 «The new GLE» 공식 필름) ---------------- */
+var heroVideoAllowed = true;   /* 자동재생을 켜 둘지(동작 줄이기 설정이면 false) */
+function heroShowPlay(show){
+  var b = $("heroPlay");
+  if(!b) return;
+  if(show && curRoute === "home") b.removeAttribute("hidden");
+  else b.setAttribute("hidden", "");
+}
+function heroTryPlay(forced){
+  var v = $("heroVideo");
+  if(!v) return;
+  if(!heroVideoAllowed && !forced){ heroShowPlay(true); return; }
+  var p = v.play();
+  if(p && p.then) p.then(function(){ heroShowPlay(false); }).catch(function(){ heroShowPlay(true); });
+  else if(p && p.catch) p.catch(function(){ heroShowPlay(true); });
+}
 function syncHeroVideo(route){
   var v = $("heroVideo");
-  if(!v || !heroVideoAllowed) return;
-  if(route === "home"){
-    var p = v.play();
-    if(p && p.catch) p.catch(function(){});
-  } else v.pause();
+  if(!v) return;
+  if(route === "home") heroTryPlay();
+  else { try{ v.pause(); }catch(e){} heroShowPlay(false); }
 }
 (function(){
   var v = $("heroVideo"), hero = $("top");
   if(!v || !hero) return;
+  v.addEventListener("playing", function(){ hero.classList.add("on-video"); heroShowPlay(false); });
+  v.addEventListener("error", function(){ hero.classList.remove("on-video"); heroShowPlay(true); }, true);
+  var btn = $("heroPlay");
+  if(btn) btn.addEventListener("click", function(){ heroVideoAllowed = true; heroTryPlay(true); });
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
     heroVideoAllowed = false;
     v.removeAttribute("autoplay");
     try{ v.pause(); }catch(e){}
     return;
   }
-  v.addEventListener("playing", function(){ hero.classList.add("on-video"); });
-  v.addEventListener("error", function(){ hero.classList.remove("on-video"); }, true);
+  /* iOS 저전력 모드·카톡/네이버 인앱 브라우저는 자동재생을 막는다 → 첫 터치·스크롤에서 한 번 더 시도 */
+  var retry = function(){
+    heroTryPlay();
+    document.removeEventListener("touchstart", retry);
+    document.removeEventListener("click", retry);
+    document.removeEventListener("scroll", retry);
+  };
+  document.addEventListener("touchstart", retry, { passive: true });
+  document.addEventListener("click", retry);
+  document.addEventListener("scroll", retry, { passive: true });
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden && curRoute === "home") heroTryPlay(); });
+  v.addEventListener("canplay", function(){ if(curRoute === "home") heroTryPlay(); });
   syncHeroVideo(curRoute);
 })();
 
