@@ -12,9 +12,7 @@ assets/app.js         동작 (화면 전환 라우터·상담노트·시승 신�
 assets/data.js        라인업·트림 가격·서비스센터 데이터
 assets/*.webp         메르세데스-벤츠 코리아 공식 모델 페이지 차량 이미지
 assets/business-card.jpg  명함 이미지
-assets/hero-gle-2026.mp4 홈 히어로 배경 영상 (The new Mercedes-Benz GLE 공식 필름 · 11.4초 · 무음 · 1920×1080)
-assets/hero-gle-2026-720.mp4 같은 영상의 모바일용 720p (1280×720 · 1.3MB)
-assets/hero-gle-2026-poster.jpg 홈 히어로 영상 포스터 (영상 첫 장면)
+assets/hero-140years-poster.jpg 홈 히어로 포스터 (「140 YEARS, 140 PLACES in Seoul」 영상 장면 · 1980×774)
 ```
 
 ## 자주 바꾸는 곳
@@ -73,18 +71,21 @@ git add . && git commit -m "..." && git push
 
 ## 홈 히어로 영상
 
-홈 첫 화면 배경 영상은 메르세데스-벤츠가 **신형 GLE(GLE 500e, V167 PAD PHEV)**를 소개할 때 쓰는 공식 필름을
-11초 무음 루프로 잘라 쓴 것입니다. 2026-12-08 현재 mercedes-benz.co.kr 홈페이지 첫 화면(`The new Mercedes-Benz GLE`)에
-걸려 있는 모델과 같은 차(신형 GLE PHEV, Ireland Mid Green)입니다.
+홈 첫 화면 배경 영상은 메르세데스-벤츠 코리아 공식 유튜브 채널의 **「140 YEARS, 140 PLACES in Seoul」**(1분 · 1080p)입니다.
+특허 출원 140주년 캠페인 차량(더 뉴 S클래스, S-GD 140)이 광화문·서울 곳곳을 달리는 브랜드 필름입니다.
 
-- 원본: Mercedes-Benz Media(메르세데스-벤츠 AG 보도자료 영상) `Press Test Drive GLE/GLS Colorado 2026 – GLE 500e Ireland Mid Green Metallic`
-  · `media.mercedes-benz.com/en/article/60f5fd05-6dd1-49e2-b6db-c5d2240cae18` · 원본 3840×2160 (2.46GB)
-- 가공: 4K 원본에서 16초 구간을 1920×1080으로 내려받아, 앞뒤 0.6초를 크로스페이드해 끊김 없이 반복되도록 11.4초로 잘랐습니다.
-  H.264 High/yuv420p·faststart·무음, CRF 26(최대 2.6Mbps) → `assets/hero-gle-2026.mp4` 3.4MB.
-  모바일(폭 700px 이하)은 `assets/hero-gle-2026-720.mp4`(1280×720, 1.3MB)를 먼저 받습니다.
-- `index.html`의 `<video id="heroVideo">`가 `muted loop playsinline autoplay preload="auto"`로 재생하고, 재생이 시작되면
-  S-Class 이미지 대신 영상이 62% 투명도로 크로스페이드됩니다. 포스터는 `assets/hero-gle-2026-poster.jpg`(영상 첫 장면).
-- 자동재생이 막히면(iOS 저전력 모드·카톡 인앱 브라우저·데이터 절약) 히어로 오른쪽 위에 `영상 재생` 버튼이 뜹니다.
-  누르면 바로 재생되고, 첫 터치·스크롤에서도 자동으로 한 번 더 재생을 시도합니다.
-  아이폰 '동작 줄이기'(prefers-reduced-motion)가 켜져 있으면 자동재생하지 않고 포스터와 `영상 재생` 버튼만 보여 줍니다.
-- 다른 영상으로 바꾸려면 `assets/`에 mp4를 넣고 `<source src="...">`와 `poster`만 교체하면 됩니다.
+- 영상: `https://youtu.be/lItXU2tpGmU` (Mercedes-Benz Korea 공식 · 2026-05-18 공개)
+- 재생 방식: **YouTube IFrame Player API** (`https://www.youtube-nocookie.com/embed/lItXU2tpGmU`)를 히어로 배경에 깔고
+  `autoplay=1 · mute=1 · loop=1 · controls=0 · rel=0 · modestbranding=1 · playsinline=1 · vq=hd1080`로 재생합니다.
+  16:9 프레임을 히어로보다 크게 키워 위아래를 잘라 내므로, 플레이어의 제목·구독 버튼·하단 UI는 화면에 보이지 않습니다.
+- 포스터: `assets/hero-140years-poster.jpg` — 영상 공식 썸네일에서 상단 자막을 잘라 낸 장면(광화문 야경과 캠페인 차량).
+  재생이 시작되면(`onStateChange === 1`) 포스터가 사라지고 영상이 크로스페이드로 나타납니다.
+- 자동재생이 막히면(iOS 저전력 모드·카톡 인앱 브라우저·데이터 절약) 포스터 정지 화면이 그대로 남고 히어로 오른쪽 위에
+  `영상 재생` 버튼이 뜹니다. 누르면 유튜브 플레이어를 재생하고, 첫 터치·스크롤에서도 한 번 더 재생을 시도합니다.
+  아이폰 '동작 줄이기'(prefers-reduced-motion)·데이터 절약 모드에서는 유튜브 플레이어를 아예 불러오지 않고 포스터만 보여 줍니다.
+- 유튜브 임베드가 차단되거나 네트워크가 막히면(`onError`) 포스터 정지 화면 + 재생 버튼 상태로 남습니다.
+- 영상을 바꾸려면 `assets/app.js`의 `HERO_YT_ID` 값만 바꾸면 됩니다. mp4 파일을 직접 걸고 싶다면
+  `<div class="hero-yt">` 대신 `<video muted loop playsinline autoplay>`를 넣고 `syncHeroVideo()`를 그에 맞게 고치면 됩니다.
+
+> 2026-12-08: 유튜브가 서버(클라우드 IP)에서의 원본 내려받기를 막아(yt-dlp·각종 다운로드 서비스 모두 차단) 1080p mp4 파일을
+> 확보하지 못해, 계획의 최후 수단인 유튜브 백그라운드 임베드 방식으로 바꿨습니다. mp4 원본을 확보하면 위 방법으로 교체하면 됩니다.

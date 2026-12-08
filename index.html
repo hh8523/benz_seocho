@@ -14,7 +14,9 @@
 <meta property="og:url" content="https://hh8523.github.io/benz_seocho/">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="stylesheet" href="assets/style.css?v=10">
 <script>(function(){var ok=["home","lineup","quote","tradein","testdrive","note","service","news","showroom"];var k=String(location.hash||"").replace(/^#\/?/,"");if(!k)k="home";document.documentElement.setAttribute("data-route",ok.indexOf(k)>=0?k:"home");})();</script>
 </head>
 <body>
@@ -37,10 +39,10 @@
   <div class="hero" id="top">
     <div class="hero-glow"></div>
     <img class="hero-car" src="assets/s.webp" alt="메르세데스-벤츠 S-Class" fetchpriority="high">
-    <video class="hero-video" id="heroVideo" muted loop playsinline webkit-playsinline autoplay preload="auto" poster="assets/hero-gle-2026-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture>
-      <source src="assets/hero-gle-2026-720.mp4" type="video/mp4" media="(max-width: 700px)">
-      <source src="assets/hero-gle-2026.mp4" type="video/mp4">
-    </video>
+    <div class="hero-video" id="heroVideo" aria-hidden="true">
+      <div class="hero-yt" id="heroYt"><div id="heroYtFrame"></div></div>
+      <img class="hero-poster" id="heroPoster" src="assets/hero-140years-poster.jpg" alt="" fetchpriority="high" decoding="async">
+    </div>
     <button class="hero-play" id="heroPlay" type="button" aria-label="메인 영상 재생" hidden>영상 재생</button>
     <div class="hero-scrim"></div>
     <div class="hero-copy">
@@ -605,6 +607,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/data.js?v=9"></script>
-<script src="assets/app.js?v=9"></script>
+<script src="assets/app.js?v=10"></script>
 </body>
 </html>
