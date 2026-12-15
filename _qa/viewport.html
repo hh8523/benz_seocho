@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>QA · viewport check</title>
+<style>
+  html,body{margin:0;background:#222;font:12px/1.4 sans-serif;color:#bbb}
+  .row{display:flex;gap:12px;padding:8px}
+  figure{margin:0}
+  figcaption{font:11px monospace;color:#0f0;padding:2px 0}
+  iframe{border:1px solid #444;background:#000;display:block}
+</style>
+</head>
+<body>
+<div class="row">
+  <figure>
+    <figcaption>390 x 844 (모바일)</figcaption>
+    <iframe src="../?v=13" width="390" height="844" scrolling="no"></iframe>
+  </figure>
+  <figure>
+    <figcaption>1440 x 900 (데스크톱)</figcaption>
+    <iframe src="../?v=13" width="1440" height="900" scrolling="no"></iframe>
+  </figure>
+</div>
+</body>
+</html>
