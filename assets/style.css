@@ -474,6 +474,16 @@ details[open] > summary{color:#fff}
   .hdr-brand span{font-size:8px;letter-spacing:.04em}
   .hdr-emblem img{width:32px;height:32px}
 }
+@media(max-width:360px){
+  .hdr{gap:4px;padding:0 6px}
+  .hdr-emblem{width:38px;height:38px}
+  .hdr-emblem img{width:30px;height:30px}
+  .hdr-btn{width:42px;height:42px}
+  .hdr-right{gap:0}
+  .hdr-brand b{font-size:8px;letter-spacing:.12em}
+  .hdr-brand span{font-size:7.5px;letter-spacing:.02em}
+  .hdr-title{font-size:11px;padding-right:2px}
+}
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
   html{scroll-behavior:auto}
